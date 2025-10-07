@@ -1,119 +1,132 @@
-"use client"
-import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import React, { use, useEffect, useState } from 'react'
+"use client";
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-// Simple PasswordInput component
-const PasswordInput = ({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  id: string
-  label: string
-  value: string
-  onChange: (val: string) => void
-  placeholder?: string
-}) => (
-  <div className="form-group">
-    <label htmlFor={id} className="form-label">{label}</label>
-    <input
-      id={id}
-      type="password"
-      className="form-input"
-      placeholder={placeholder}
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      required
-    />
-  </div>
-)
+type UserType = 'senior' | 'caregiver' | null;
 
-
-const SignUpPage: React.FC = () => {
-  // Auth mode
-  const searchParams = useSearchParams()
-  const [mode, setMode] = useState<'login' | 'signup'>('signup')
+export default function AuthPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
 
   useEffect(() => {
-  const modeParam = searchParams.get('mode')  // ✅ re-use existing hook
-  const modeValue = modeParam ? modeParam.toLowerCase() : null
+    const qp = searchParams.get('mode');
+    setMode(qp === 'signup' ? 'signup' : 'login');
+  }, [searchParams]);
 
-  if (modeValue === 'login' || modeValue === 'signup') {
-    setMode(modeValue)
-  }
-}, [searchParams])
+  const [selectedUserType, setSelectedUserType] = useState<UserType>(null);
+  const [showRegistration, setShowRegistration] = useState(false);
 
-  // Login state
-  const [loginEmail, setLoginEmail] = useState('')
-  const [loginPassword, setLoginPassword] = useState('')
-  const [loginError, setLoginError] = useState('')
-  const [loginLoading, setLoginLoading] = useState(false)
+  const showSignup = () => setMode('signup');
+  const showLogin = () => {
+    setShowRegistration(false);
+    setMode('login');
+  };
 
-  // Signup state
-  const [signupName, setSignupName] = useState('')
-  const [signupEmail, setSignupEmail] = useState('')
-  const [signupPhone, setSignupPhone] = useState('')
-  const [signupPassword, setSignupPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [signupError, setSignupError] = useState('')
-  const [signupSuccess, setSignupSuccess] = useState('')
-  const [signupLoading, setSignupLoading] = useState(false)
-  const [agreeTerms, setAgreeTerms] = useState(false)
-  const [emailUpdates, setEmailUpdates] = useState(false)
-  const [selectedUserType, setSelectedUserType] = useState<'senior' | 'caregiver' | null>(null)
-  const [showRegistration, setShowRegistration] = useState(false)
+  const selectUserType = (type: UserType) => setSelectedUserType(type);
 
-  // Handlers
+  // Login states
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  // Signup states
+  const [signupName, setSignupName] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPhone, setSignupPhone] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [emailUpdates, setEmailUpdates] = useState(false);
+  const [signupLoading, setSignupLoading] = useState(false);
+  const [signupError, setSignupError] = useState('');
+  const [signupSuccess, setSignupSuccess] = useState('');
+
   const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoginLoading(true)
-    setLoginError('')
-    // Simulate login
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+
     setTimeout(() => {
-      setLoginLoading(false)
-      if (loginEmail === '' || loginPassword === '') {
-        setLoginError('Please enter email and password.')
+      setLoginLoading(false);
+      if (loginEmail && loginPassword) {
+        router.push('/dashboard');
       } else {
-        // Success logic here
+        setLoginError('Please enter valid credentials');
       }
-    }, 1000)
-  }
+    }, 1500);
+  };
 
   const handleSignup = (e: React.FormEvent) => {
-    e.preventDefault()
-    setSignupLoading(true)
-    setSignupError('')
-    setSignupSuccess('')
-    // Simulate signup
+    e.preventDefault();
+    setSignupError('');
+    setSignupSuccess('');
+
+    if (signupPassword !== confirmPassword) {
+      setSignupError('Passwords do not match');
+      return;
+    }
+
+    setSignupLoading(true);
     setTimeout(() => {
-      setSignupLoading(false)
-      if (!signupName || !signupEmail || !signupPhone || !signupPassword || !confirmPassword) {
-        setSignupError('Please fill all fields.')
-      } else if (signupPassword !== confirmPassword) {
-        setSignupError('Passwords do not match.')
-      } else if (!agreeTerms) {
-        setSignupError('You must agree to the terms.')
-      } else {
-        setSignupSuccess('Account created! Please check your email.')
-      }
-    }, 1000)
+      setSignupLoading(false);
+      setSignupSuccess(`Account created! Welcome, ${signupName}.`);
+
+      setTimeout(() => {
+        if (selectedUserType === 'senior') {
+          router.push('/setup/senior');
+        } else {
+          router.push('/dashboard/caregiver');
+        }
+      }, 2000);
+    }, 1500);
+  };
+
+  const goHome = () => router.push('/');
+  interface PasswordInputProps {
+    id: string;
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
   }
 
-  const showSignup = () => {
-    setMode('signup')
-    setSignupError('')
-    setSignupSuccess('')
-  }
-
-  const showLogin = () => {
-    setMode('login')
-    setLoginError('')
-  }
-
-  const selectUserType = (type: 'senior' | 'caregiver') => setSelectedUserType(type)
+  const PasswordInput: React.FC<PasswordInputProps> = ({
+    id,
+    label,
+    value,
+    onChange,
+    placeholder,
+  }) => {
+    const [visible, setVisible] = useState(false);
+    return (
+      <div className="form-group">
+        <label htmlFor={id} className="form-label">{label}</label>
+        <div className="password-input-container">
+          <input
+            id={id}
+            type={visible ? 'text' : 'password'}
+            className="form-input"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            required
+          />
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Hide password' : 'Show password'}
+          >
+            {visible ? '🙈' : '👁️'}
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="auth-page">
@@ -123,22 +136,19 @@ const SignUpPage: React.FC = () => {
             <div className="logo-icon"></div>
             <span>June</span>
           </Link>
-          <Link href="/" className="back-link">
-            ← Back to Home
-          </Link>
+          <Link href="/" className="back-link">← Back to Home</Link>
         </div>
       </header>
 
       <div className="main-container">
         <div className="auth-card">
+          {/* Login Mode */}
           {mode === 'login' && (
             <div id="loginForm">
               <h1>Welcome Back</h1>
               <p className="subtitle">Sign in to continue your journey with June</p>
 
-              {loginError && (
-                <div className="error-message" role="alert">{loginError}</div>
-              )}
+              {loginError && <div className="error-message" role="alert">{loginError}</div>}
 
               <form onSubmit={handleLogin}>
                 <div className="form-group">
@@ -179,19 +189,16 @@ const SignUpPage: React.FC = () => {
             </div>
           )}
 
+          {/* Signup Mode */}
           {mode === 'signup' && (
             <div id="signupForm">
               <h1>Join June</h1>
               <p className="subtitle">Create your account and start your journey</p>
 
-              {signupError && (
-                <div className="error-message" role="alert">{signupError}</div>
-              )}
-              {signupSuccess && (
-                <div className="success-message" role="status">{signupSuccess}</div>
-              )}
+              {signupError && <div className="error-message">{signupError}</div>}
+              {signupSuccess && <div className="success-message">{signupSuccess}</div>}
 
-              {!showRegistration && (
+              {!showRegistration ? (
                 <div id="userTypeStep">
                   <div className="user-type-selection">
                     <button
@@ -211,21 +218,20 @@ const SignUpPage: React.FC = () => {
                     >
                       <div className="user-type-icon">🤝</div>
                       <h3>I'm a Caregiver</h3>
-                      <p>Sign up to support one or more seniors</p>
+                      <p>Support and monitor one or more seniors</p>
                     </button>
                   </div>
 
-                  {selectedUserType === 'senior' && (
-                    <div className="additional-info" id="seniorInfo">
-                      <div className="info-title">For Seniors:</div>
-                      <p>June will be your personal AI companion, providing daily check-ins, medication reminders, and friendly conversation. We'll keep your family informed about your wellbeing.</p>
-                    </div>
-                  )}
-
-                  {selectedUserType === 'caregiver' && (
-                    <div className="additional-info" id="caregiverInfo">
-                      <div className="info-title">For Caregivers:</div>
-                      <p>Monitor multiple seniors, receive wellness reports, and get notified about important health changes. You can invite seniors to join or add them directly.</p>
+                  {(selectedUserType === 'senior' || selectedUserType === 'caregiver') && (
+                    <div className="additional-info">
+                      <div className="info-title">
+                        For {selectedUserType === 'senior' ? 'Seniors' : 'Caregivers'}:
+                      </div>
+                      <p>
+                        {selectedUserType === 'senior'
+                          ? 'June is your AI companion with daily check-ins, reminders, and wellbeing updates.'
+                          : 'Support multiple seniors with alerts and health reports through June.'}
+                      </p>
                     </div>
                   )}
 
@@ -236,15 +242,17 @@ const SignUpPage: React.FC = () => {
                     disabled={!selectedUserType}
                     onClick={() => setShowRegistration(true)}
                   >
-                    {selectedUserType ? `Continue as ${selectedUserType === 'senior' ? 'Senior' : 'Caregiver'}` : 'Continue'}
+                    {selectedUserType
+                      ? `Continue as ${selectedUserType === 'senior' ? 'Senior' : 'Caregiver'}`
+                      : 'Continue'}
                   </button>
                 </div>
-              )}
-
-              {showRegistration && (
+              ) : (
                 <div id="registrationStep">
                   <div style={{ textAlign: 'left', marginBottom: '1.5rem' }}>
-                    <button type="button" className="btn btn-secondary back-inline" onClick={() => setShowRegistration(false)}>← Back</button>
+                    <button type="button" className="btn btn-secondary back-inline" onClick={() => setShowRegistration(false)}>
+                      ← Back
+                    </button>
                   </div>
 
                   <form onSubmit={handleSignup}>
@@ -295,22 +303,13 @@ const SignUpPage: React.FC = () => {
                       placeholder="Create a strong password"
                     />
 
-                    <div className="form-group">
-                      <label htmlFor="confirmPassword" className="form-label">Confirm Password</label>
-                      <div className="password-input-container">
-                        <input
-                          id="confirmPassword"
-                          type="password"
-                          className="form-input"
-                          placeholder="Confirm your password"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          style={{ borderColor: confirmPassword && signupPassword !== confirmPassword ? 'var(--error)' : 'var(--border)' }}
-                          required
-                        />
-                        <span className="password-toggle" aria-hidden> </span>
-                      </div>
-                    </div>
+                    <PasswordInput
+                      id="confirmPassword"
+                      label="Confirm Password"
+                      value={confirmPassword}
+                      onChange={setConfirmPassword}
+                      placeholder="Re-enter your password"
+                    />
 
                     <div className="form-checkbox">
                       <input id="agreeTerms" type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} required />
@@ -337,7 +336,5 @@ const SignUpPage: React.FC = () => {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
-export default SignUpPage

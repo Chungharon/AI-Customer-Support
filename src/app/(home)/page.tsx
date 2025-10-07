@@ -1,5 +1,6 @@
 "use client"
-import Link from "next/link";
+import Link from 'next/link';
+
 
 export default function Home() {
   return (
@@ -16,8 +17,10 @@ export default function Home() {
           <a href="#pricing" className="nav-link">Pricing</a>
         </nav>
         <div className="header-cta">
-          <Link href="/sign-up" className="btn btn-primary">Get Started</Link>
+          <Link href="/auth?mode=login" className="btn btn-secondary">Login</Link>
+          <Link href="/auth?mode=signup" className="btn btn-primary">Get Started</Link>
         </div>
+
       </div>
      </header>
      <section className='hero'>

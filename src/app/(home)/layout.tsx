@@ -1,5 +1,7 @@
 import React, { Children } from 'react'
 import Footer from './footer'
+import Header from '../components/Header'
+
 
 interface Props {
   children: React.ReactNode
@@ -8,8 +10,9 @@ interface Props {
 export default function layout({children}: Props) {
   return (
     <div>
-        {children}
-        <Footer/>
+      <Header/>
+      {children}
+      <Footer/>
     </div>
   )
 }
