@@ -1,6 +1,6 @@
 import React, { Children } from 'react'
 import Footer from './footer'
-import Header from '../components/Header'
+import Header from '../../components/Header'
 
 
 interface Props {
