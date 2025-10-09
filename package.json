@@ -6,19 +6,29 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "generate-types": "payload generate:types"
+    "generate-types": "payload generate:types",
+    "db:fresh": "payload migrate:fresh",
+    "db:seed": "npm run src/seed.ts"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "^3.59.1",
     "@payloadcms/next": "^3.59.1",
     "@payloadcms/payload-cloud": "^3.59.1",
     "@payloadcms/richtext-lexical": "^3.59.1",
+    "@tanstack/react-query": "^5.90.2",
+    "@trpc/client": "^11.6.0",
+    "@trpc/server": "^11.6.0",
+    "@trpc/tanstack-react-query": "^11.6.0",
+    "client-only": "^0.0.1",
     "graphql": "^16.11.0",
     "next": "15.5.4",
     "payload": "^3.59.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.9.3"
+    "react-router-dom": "^7.9.3",
+    "server-only": "^0.0.1",
+    "superjson": "^2.2.2",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@swc/cli": "^0.7.8",

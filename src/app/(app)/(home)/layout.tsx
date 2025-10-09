@@ -1,6 +1,8 @@
 import React, { Children } from 'react'
 import Footer from './footer'
 import Header from '../../components/Header'
+import { TRPCReactProvider } from '@/trpc/client'
+
 
 
 interface Props {
@@ -10,9 +12,11 @@ interface Props {
 export default function layout({children}: Props) {
   return (
     <div>
-      <Header/>
-      {children}
-      <Footer/>
+      <TRPCReactProvider>
+        <Header/>
+        {children}
+        <Footer/>
+      </TRPCReactProvider>
     </div>
   )
 }
