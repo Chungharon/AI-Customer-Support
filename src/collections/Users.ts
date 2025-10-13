@@ -11,7 +11,15 @@ export const Users: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
-      unique: true,
+      unique: false,
+    },
+    {
+      name: 'username',
+      type: 'text',
+      required: true,
+      unique: true, 
+      minLength: 3,
+      maxLength: 20,
     }
   ],
 }

@@ -32,8 +32,7 @@ export default function Home() {
           Stay Independent. <br/> Stay <span className='highlight'>Home.</span>
         </h1>
         <p className="subtitle">
-          June is AI assistant who call you regularly on your phone. No apps. No techn
-          ology, Judt conversation that helps yo maintain the independence you cherish.
+          June is AI assistant who call you regularly on your phone. No apps. No technology, Just conversation that helps you maintain the independence you cherish.
         </p>
         <div className="hero-buttons">
           <a href="#" className="btn">Listen to June</a>
