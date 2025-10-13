@@ -3,8 +3,6 @@ import Footer from './footer'
 import Header from '../../components/Header'
 import { TRPCReactProvider } from '@/trpc/client'
 
-
-
 interface Props {
   children: React.ReactNode
 }

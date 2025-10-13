@@ -703,6 +703,7 @@ body {
     }
 }
 
+
 /* Additional styles for Auth */
 * {
   margin: 0;
@@ -1129,4 +1130,3 @@ body {
   .auth-card { padding: 1.5rem; margin: 1rem 0; }
   .user-type-card { padding: 1rem; }
 }
-
