@@ -1,4 +1,4 @@
-import { CollectionConfig } from 'payload';
+import type { CollectionConfig } from 'payload';
 
 export const Trends: CollectionConfig = {
   slug: 'trends',
@@ -10,7 +10,7 @@ export const Trends: CollectionConfig = {
     {
       name: 'senior',
       type: 'relationship',
-      relationTo: 'seniors',
+      relationTo: 'seniors' as any,
       required: true,
       label: 'Senior',
     },

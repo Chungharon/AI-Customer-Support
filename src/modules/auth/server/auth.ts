@@ -6,88 +6,109 @@ import { cookies as getCookies } from "next/headers";
 import { AUTH_COOKIE } from "../constants";
 import { registerSchema } from "../schemas";
 
-
 export const authRouter = createTRPCRouter({
     session: baseProcedure.query(async ({ ctx }) => {
-        const headers  = await getHeaders();
-        const session = await ctx.db.auth({ headers })
-
+        const headers = await getHeaders();
+        const session = await ctx.db.auth({ headers });
         return session;
     }),
+
     logout: baseProcedure.mutation(async () => {
         const cookies = await getCookies();
         cookies.delete(AUTH_COOKIE);
     }),
+
     register: baseProcedure
-    .input(
-        registerSchema
-    )
-    .mutation(async ({ input, ctx }) => {
-        await ctx.db.create({
-            collection: "users",
-            data: {
+        .input(registerSchema)
+        .mutation(async ({ input, ctx }) => {
+            // Debug logging
+            console.log('=== REGISTRATION DEBUG ===');
+            console.log('Input received:', {
                 email: input.email,
-                password: input.password, 
-                username: input.username, 
-            }
-        });
-        const data = await ctx.db.login({
-            collection: "users",
-            data: {
-                email: input.email,
-                password: input.password, /// will be hashed in the db layer
-            }
-        });
+                name: input.name,
+                username: input.username,
+                usernameLength: input.username?.length,
+            });
 
-        if (!data.token) {
-            throw new TRPCError({
-                code: "UNAUTHORIZED",
-                message: "Failed to login",
-            })
-        }
+            try {
+                const createdUser = await ctx.db.create({
+                    collection: "users",
+                    data: {
+                        email: input.email,
+                        password: input.password,
+                        name: input.name,
+                        username: input.username,
+                    }
+                });
 
-        const cookies = await getCookies();
-        cookies.set({
-            name: AUTH_COOKIE,
-            value: data.token,
-            httpOnly: true,
-            path: "/",
-            sameSite: "lax",
-        });
-        
-    }),
+                console.log('User created successfully:', createdUser);
+
+                const data = await ctx.db.login({
+                    collection: "users",
+                    data: {
+                        email: input.email,
+                        password: input.password,
+                    }
+                });
+
+                if (!data.token) {
+                    throw new TRPCError({
+                        code: "UNAUTHORIZED",
+                        message: "Failed to login",
+                    });
+                }
+
+                const cookies = await getCookies();
+                cookies.set({
+                    name: AUTH_COOKIE,
+                    value: data.token,
+                    httpOnly: true,
+                    path: "/",
+                    sameSite: "lax",
+                    secure: process.env.NODE_ENV === "production",
+                });
+
+                return data;
+            } catch (error) {
+                console.error('=== REGISTRATION ERROR ===');
+                console.error('Error details:', error);
+                throw error;
+            }
+        }),
+
     login: baseProcedure
-    .input(
-        z.object({
-            email: z.email(),
-            password: z.string(),
-        })
-    )
-    .mutation(async ({ input, ctx }) => {
-        const data = await ctx.db.login({
-            collection: "users",
-            data: {
-                email: input.email,
-                password: input.password, /// will be hashed in the db layer
-            }
-        });
-
-        if (!data.token) {
-            throw new TRPCError({
-                code: "UNAUTHORIZED",
-                message: "Failed to login",
+        .input(
+            z.object({
+                email: z.string().email(), // Fixed from z.email()
+                password: z.string(),
             })
-        }
+        )
+        .mutation(async ({ input, ctx }) => {
+            const data = await ctx.db.login({
+                collection: "users",
+                data: {
+                    email: input.email,
+                    password: input.password,
+                }
+            });
 
-        const cookies = await getCookies();
-        cookies.set({
-            name: AUTH_COOKIE,
-            value: data.token,
-            httpOnly: true,
-            path: "/",
-            sameSite: "none",
-        });
+            if (!data.token) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: "Failed to login",
+                });
+            }
 
-        return data;
-    }),
-})
+            const cookies = await getCookies();
+            cookies.set({
+                name: AUTH_COOKIE,
+                value: data.token,
+                httpOnly: true,
+                path: "/",
+                sameSite: "lax",
+                secure: process.env.NODE_ENV === "production",
+            });
+
+            return data;
+        }),
+});

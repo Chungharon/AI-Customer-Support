@@ -13,4 +13,5 @@ export const registerSchema = z.object({
             "Username cannot contain consecutive hyphens"
         )
         .transform((val) => val.toLowerCase()),
+    name: z.string().min(1, "Name must be at least 2 characters long"),
 })

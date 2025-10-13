@@ -1,4 +1,4 @@
-import { CollectionConfig } from 'payload';
+import type { CollectionConfig } from 'payload';
 
 export const Alerts: CollectionConfig = {
   slug: 'alerts',
@@ -19,7 +19,7 @@ export const Alerts: CollectionConfig = {
     {
       name: 'seniors',
       type: 'relationship',
-      relationTo: 'seniors',
+      relationTo: 'seniors' as any,
       required: true,
     },
   ],

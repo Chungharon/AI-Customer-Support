@@ -94,7 +94,7 @@ export default function AuthPage() {
   // ---------------------- TRPC Hooks ----------------------
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: () => {
-      // router.push("/dashboard");
+      router.push("/dashboard");
     },
     onError: (error: { message: any }) => {
       setLoginError(error.message || "Failed to log in.");
@@ -149,14 +149,14 @@ export default function AuthPage() {
     // Transform full name to valid username
     const username = signupName
       .toLowerCase()
-      .replace(/\s+/g, "_") // Replace spaces with underscore
-      .replace(/[^a-z0-9_]/g, "")
+      .replace(/\s+/g, "_") 
       .replace(/_{2,}/g, "_")
       .substring(0, 20);
 
     await registerMutation.mutateAsync({
       email: signupEmail,
       password: signupPassword,
+      name: signupName,
       username: username,
     });
   };

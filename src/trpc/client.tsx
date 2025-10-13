@@ -44,6 +44,11 @@ export function TRPCReactProvider(
         httpBatchLink({
           // transformer: superjson, <-- if you use a data transformer
           url: getUrl(),
+          fetch: (input, init) =>
+            fetch(input, {
+              ...init,
+              credentials: 'include',
+            }),
         }),
       ],
     }),
