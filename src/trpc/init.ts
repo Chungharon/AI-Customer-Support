@@ -1,5 +1,4 @@
 import { initTRPC } from '@trpc/server';
-import { get } from 'http';
 import config  from '../payload.config';
 import { getPayload } from 'payload';
 import { cache } from 'react';
@@ -11,10 +10,16 @@ type TRPCContext = {
 };
 
 export const createTRPCContext = cache(async () => {
-  /**
-   * @see: https://trpc.io/docs/server/context
-   */
-  return { userId: 'user_123' };
+  // Build the base TRPC context with Payload and authenticated user
+  const payload = await getPayload({ config });
+  const headers = await getHeaders();
+  let user: any = null;
+  try {
+    const session: any = await (payload as any).auth({ headers });
+    user = session?.user ?? null;
+  } catch {}
+
+  return { db: payload, user } satisfies TRPCContext;
 });
 // Avoid exporting the entire t-object
 // since it's not very descriptive.

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/trpc/client";
@@ -51,13 +51,11 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
   );
 };
 
-export default function AuthPage() {
+function AuthPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [mounted, setMounted] = useState(false);
-
-  
 
   useEffect(() => {
     const qp = searchParams.get("mode");
@@ -149,7 +147,7 @@ export default function AuthPage() {
     // Transform full name to valid username
     const username = signupName
       .toLowerCase()
-      .replace(/\s+/g, "_") 
+      .replace(/\s+/g, "_") // Replace spaces with underscores
       .replace(/_{2,}/g, "_")
       .substring(0, 20);
 
@@ -458,5 +456,12 @@ export default function AuthPage() {
         </div>
       </div>
     </div>
+  );
+}
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AuthPageInner />
+    </Suspense>
   );
 }
