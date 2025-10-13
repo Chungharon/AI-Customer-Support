@@ -7,13 +7,13 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { Media } from './collections/Media'
-import { Categories } from './collections/Categories'
-import { Seniors } from './collections/Seniors'
-import { Alerts } from './collections/Alerts'
-import { Calls } from './collections/Calls'
-import { Trends } from './collections/Trends'
-import { Users } from './collections/Users'
+import { Media } from './collections/Media.ts'
+import { Categories } from './collections/Categories.ts'
+import { Seniors } from './collections/Seniors.ts'
+import { Alerts } from './collections/Alerts.ts'
+import { Calls } from './collections/Calls.ts'
+import { Trends } from './collections/Trends.ts'
+import { Users } from './collections/Users.ts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
